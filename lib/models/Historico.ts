@@ -7,6 +7,7 @@ export interface IHistorico extends Document {
   descricao: string;
   detalhes?: string | null;
   valor?: number | null;
+  localizacao?: string | null;
   usuario?: string | null;
   createdAt: Date;
 }
@@ -22,6 +23,7 @@ const HistoricoSchema: Schema = new Schema(
     placa: { type: Number, required: true },
     descricao: { type: String, required: true },
     valor: { type: Number, default: null },
+    localizacao: { type: String, required: false },
     detalhes: { type: String, default: null },
     usuario: { type: String, default: "Sistema" },
   },

@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Package, ArrowLeft, Save, AlertTriangle, CheckCircle } from "lucide-react";
+import {SALAS} from "../../lib/Salas";
 
-type Estado = "Novo" | "Excelente" | "Ruim";
+type Estado = "Novo" | "Excelente" | "Ruim" | "Não Informado";
 
 interface ProdutoFormData {
   placa: string;
@@ -16,16 +17,6 @@ interface ProdutoFormData {
   localizacao: string;
   obs: string;
 }
-
-const SALAS_OPTIONS = [
-  ...Array.from({ length: 35 }, (_, i) => `Sala ${i + 1}`),
-  "Sala 37",
-  "Sala 38",
-  "Coworking",
-  "NTI",
-  "Sala de Reunião (G)",
-  "Sala de Reunião (P)",
-];
 
 export default function NovoItemPage() {
   const router = useRouter();
@@ -241,6 +232,7 @@ export default function NovoItemPage() {
                 <option value="Novo">Novo</option>
                 <option value="Excelente">Excelente</option>
                 <option value="Ruim">Ruim</option>
+                <option value="Não Informado">Não Informado</option>
               </select>
             </div>
 
@@ -258,7 +250,7 @@ export default function NovoItemPage() {
                 <option value="" disabled>
                   Selecione uma localização...
                 </option>
-                {SALAS_OPTIONS.map((sala) => (
+                {SALAS.map((sala) => (
                   <option key={sala} value={sala}>
                     {sala}
                   </option>

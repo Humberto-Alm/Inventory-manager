@@ -57,7 +57,6 @@ export const authOptions: AuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
 
   callbacks: {
-    // Registra novos usuários do Google no MongoDB
     async signIn({ user, account }) {
       if (account?.provider === "google" && user.email) {
         await dbConnect();
@@ -81,7 +80,6 @@ export const authOptions: AuthOptions = {
     async jwt({ token, user, account }) {
       if (user) {
         if (account?.provider === "google") {
-          // Busca o usuário recém-criado/existente no banco
           await dbConnect();
           const dbUser = await User.findOne({ email: user.email!.toLowerCase() });
           if (dbUser) {
@@ -90,7 +88,6 @@ export const authOptions: AuthOptions = {
             token.localizacao = dbUser.localizacao ?? null;
           }
         } else {
-          // Fluxo de e-mail e senha
           token.role = (user as any).role || "viewer";
           token.id = user.id;
           token.localizacao = (user as any).localizacao ?? null;

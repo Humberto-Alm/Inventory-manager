@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useSession } from 'next-auth/react'
 import { createPortal } from 'react-dom'
+import { SALAS } from '@/lib/Salas'
 import {
   Package, FileText, Tag, MapPin, X, UserCheck,
   SlidersHorizontal, AlertTriangle,
@@ -11,7 +12,7 @@ import {
   Plus,
 } from 'lucide-react'
 
-type Estado = 'Novo' | 'Excelente' | 'Ruim'
+type Estado = 'Novo' | 'Excelente' | 'Ruim' | 'Não Informado'
 type FilterEstado = 'Todos' | Estado
 type SortBy = 'placa' | 'codigo' | 'valor'
 type SortDir = 'asc' | 'desc'
@@ -27,17 +28,6 @@ interface Produto {
   localizacao: string
   obs?: string | null
 }
-
-const SALAS_OPTIONS = [
-  ...Array.from({ length: 35 }, (_, i) => `Sala ${i + 1}`),
-  "Sala 37",
-  "Sala 38",
-  "Sala 39",
-  "Coworking",
-  "NTI",
-  "Sala de Reunião (G)",
-  "Sala de Reunião (P)",
-];
 
 interface Props {
   localizacao?: string
@@ -74,13 +64,22 @@ const estadoStyles: Record<
     pillText: 'text-rose-700',
     shadowHover: 'hover:shadow-rose-100/60',
   },
+  'Não Informado': {
+    bg: 'from-gray-50/70 to-white',
+    borderIdle: 'border-gray-100',
+    borderHover: 'hover:border-gray-400',
+    text: 'text-gray-700',
+    pillBg: 'bg-gray-100',
+    pillText: 'text-gray-700',
+    shadowHover: 'hover:shadow-gray-100/60',
+  }
 }
 
 function formatValor(valor: number): string {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
 }
 
-const ESTADO_OPTIONS: FilterEstado[] = ['Todos', 'Novo', 'Excelente', 'Ruim']
+const ESTADO_OPTIONS: FilterEstado[] = ['Todos', 'Novo', 'Excelente', 'Ruim', 'Não Informado']
 const SORT_LABELS: Record<SortBy, string> = { placa: 'Placa', codigo: 'Código', valor: 'Preço' }
 
 export default function ProdutosGrid({ localizacao }: Props) {
@@ -388,8 +387,6 @@ const handleArchiveConfirm = async () => {
                     <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${s.pillBg} ${s.pillText}`}>
                       {produto.estado}
                     </span>
-                    {/* Mostra a localização na listagem geral (sem prop) e também
-                        para admin nas páginas de sala, pois ele pode ver todas */}
                     {(!localizacao || isAdmin) && (
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 flex items-center gap-1">
                         <MapPin size={9} />
@@ -404,7 +401,7 @@ const handleArchiveConfirm = async () => {
                     {formatValor(produto.valor)}
                   </span>
 
-                  {/* Botões de edição/exclusão — visíveis apenas para admin */}
+                  {/* Botões de edição/exclusão */}
                   {canEdit && (
                     <div className="flex items-center gap-1.5 border-l pl-3 border-gray-200">
                       <button
@@ -432,7 +429,7 @@ const handleArchiveConfirm = async () => {
         </div>
       )}
 
-      {/* ── Modal Detalhes ────────────────────────────────────────────────── */}
+      {/* Modal Detalhes */}
       {selected &&
         createPortal(
           (() => {
@@ -528,7 +525,6 @@ const handleArchiveConfirm = async () => {
           document.body
         )}
 
-      {/* ── Modal Edição — apenas admin ───────────────────────────────────── */}
       {editingProduto && canEdit &&
         createPortal(
           <div
@@ -624,6 +620,7 @@ const handleArchiveConfirm = async () => {
                     <option value="Novo">Novo</option>
                     <option value="Excelente">Excelente</option>
                     <option value="Ruim">Ruim</option>
+                    <option value="Não Informado">Não Informado</option>
                   </select>
                 </div>
 
@@ -640,7 +637,7 @@ const handleArchiveConfirm = async () => {
                     <option value="" disabled>
                       Selecione uma sala...
                     </option>
-                    {SALAS_OPTIONS.map((sala) => (
+                    {SALAS.map((sala) => (
                       <option key={sala} value={sala}>
                         {sala}
                       </option>

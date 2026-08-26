@@ -85,6 +85,7 @@ export async function POST(request: Request) {
       placa: novoProduto.placa,
       descricao: novoProduto.descricao,
       valor: novoProduto.valor,
+      localizacao: novoProduto.localizacao,
       detalhes: `Produto cadastrado no sistema. | Estado: ${novoProduto.estado} | Localização: ${novoProduto.localizacao}`,
       usuario: usuario,
     });

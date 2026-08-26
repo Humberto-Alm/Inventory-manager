@@ -21,12 +21,10 @@ import {
   Calendar,
   User,
   RotateCcw,
-  Trash2,
-  AlertTriangle,
   Loader2,
 } from "lucide-react";
 
-type Estado = "Novo" | "Excelente" | "Ruim" | string;
+type Estado = "Novo" | "Excelente" | "Ruim" | "Não Informado" 
 type FilterEstado = "Todos" | Estado;
 type SortBy = "placa" | "codigo" | "valor";
 type SortDir = "asc" | "desc";
@@ -87,7 +85,7 @@ const estadoStyles: Record<
     pillText: "text-rose-700",
     shadowHover: "hover:shadow-rose-100/60",
   },
-  default: {
+  "Não Informado": {
     bg: "from-gray-50/70 to-white",
     borderIdle: "border-gray-200",
     borderHover: "hover:border-gray-300",
@@ -124,7 +122,7 @@ function formatData(dataISO?: string): string {
   }
 }
 
-const ESTADO_OPTIONS: FilterEstado[] = ["Todos", "Novo", "Excelente", "Ruim"];
+const ESTADO_OPTIONS: FilterEstado[] = ["Todos", "Novo", "Excelente", "Ruim", "Não Informado"];
 const SORT_LABELS: Record<SortBy, string> = {
   placa: "Placa",
   codigo: "Código",
@@ -145,10 +143,6 @@ export default function ArquivadosPage() {
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
 
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [itemToDelete, setItemToDelete] = useState<Arquivado | null>(null);
-  const [deleteStep, setDeleteStep] = useState<1 | 2>(1);
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetch("/api/arquivados")
@@ -184,54 +178,23 @@ export default function ArquivadosPage() {
     }
   };
 
-  const handleOpenDeleteModal = (item: Arquivado, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setItemToDelete(item);
-    setDeleteStep(1);
-    setDeleteConfirmText("");
-  };
-
-  const handleConfirmDelete = async () => {
-    if (!itemToDelete || deleteConfirmText.toLowerCase() !== "deletar") return;
-
-    setIsDeleting(true);
-    try {
-      const res = await fetch(`/api/arquivados/${itemToDelete._id}`, {
-        method: "DELETE",
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Erro ao excluir o produto.");
-      }
-
-      setArquivados((prev) => prev.filter((a) => a._id !== itemToDelete._id));
-      setItemToDelete(null);
-    } catch (err: any) {
-      alert(err.message || "Ocorreu um erro ao excluir permanentemente.");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
   useEffect(() => {
-    if (!selected && !itemToDelete) return;
+    if (!selected) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setSelected(null);
-        setItemToDelete(null);
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [selected, itemToDelete]);
+  }, [selected]);
 
   useEffect(() => {
-    document.body.style.overflow = selected || itemToDelete ? "hidden" : "";
+    document.body.style.overflow = selected ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [selected, itemToDelete]);
+  }, [selected]);
 
   useEffect(() => {
     if (!sortDropdownOpen) return;
@@ -483,32 +446,23 @@ export default function ArquivadosPage() {
                       {formatValor(item.valor)}
                     </span>
 
-                    {/* Botões de Ação */}
+                    {/* Botão de Restauração */}
                     {isAdmin && (
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={(e) => handleRestaurar(item, e)}
-                        disabled={restoringId === item._id}
-                        title="Restaurar produto para o inventário ativo"
-                        className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-600 hover:text-white transition disabled:opacity-50"
-                      >
-                        {restoringId === item._id ? (
-                          <Loader2 size={13} className="animate-spin" />
-                        ) : (
-                          <RotateCcw size={13} />
-                        )}
-                        <span className="hidden md:inline">Restaurar</span>
-                      </button>
-
-                      <button
-                        onClick={(e) => handleOpenDeleteModal(item, e)}
-                        title="Excluir produto permanentemente"
-                        className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-600 hover:text-white transition"
-                      >
-                        <Trash2 size={13} />
-                        <span className="hidden md:inline">Excluir</span>
-                      </button>
-                    </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={(e) => handleRestaurar(item, e)}
+                          disabled={restoringId === item._id}
+                          title="Restaurar produto para o inventário ativo"
+                          className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-600 hover:text-white transition disabled:opacity-50"
+                        >
+                          {restoringId === item._id ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : (
+                            <RotateCcw size={13} />
+                          )}
+                          <span className="hidden md:inline">Restaurar</span>
+                        </button>
+                      </div>
                     )}
                   </div>
                 </article>
@@ -517,7 +471,7 @@ export default function ArquivadosPage() {
           </div>
         )}
 
-        {/* Detalhes do Produto*/}
+        {/* Detalhes do Produto */}
         {selected &&
           createPortal(
             (() => {
@@ -671,97 +625,6 @@ export default function ArquivadosPage() {
                 </div>
               );
             })(),
-            document.body
-          )}
-
-        {/* Exclusão Definitiva */}
-        {itemToDelete &&
-          createPortal(
-            <div
-              className="fixed inset-0 z-[50] flex items-center justify-center p-4 backdrop-blur-md bg-black/40"
-              onClick={() => setItemToDelete(null)}
-            >
-              <div
-                className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 border border-gray-100"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="flex items-center gap-3 text-rose-600 mb-4">
-                  <div className="p-2 bg-rose-100 rounded-xl">
-                    <AlertTriangle size={24} />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-900">
-                      Excluir Permanentemente
-                    </h3>
-                    <p className="text-xs text-gray-500">Etapa {deleteStep} de 2</p>
-                  </div>
-                </div>
-
-                {deleteStep === 1 ? (
-                  <>
-                    <p className="text-sm text-gray-600 leading-relaxed">
-                      Tem certeza de que deseja excluir permanentemente o item{" "}
-                      <strong className="text-gray-900">{itemToDelete.descricao}</strong> (Placa:{" "}
-                      {itemToDelete.placa})?
-                    </p>
-                    <p className="text-xs text-rose-600 font-medium mt-2">
-                      Esta ação não poderá ser desfeita e o registro será apagado do banco de dados.
-                    </p>
-
-                    <div className="mt-6 flex justify-end gap-2">
-                      <button
-                        onClick={() => setItemToDelete(null)}
-                        className="px-4 py-2 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        onClick={() => setDeleteStep(2)}
-                        className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition"
-                      >
-                        Continuar
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-sm text-gray-600 mb-3">
-                      Para confirmar a exclusão permanente, digite a palavra{" "}
-                      <strong className="text-rose-600 select-none">deletar</strong> no campo abaixo:
-                    </p>
-
-                    <input
-                      type="text"
-                      autoFocus
-                      placeholder='Digite "deletar"'
-                      value={deleteConfirmText}
-                      onChange={(e) => setDeleteConfirmText(e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
-                    />
-
-                    <div className="mt-6 flex justify-end gap-2">
-                      <button
-                        onClick={() => setDeleteStep(1)}
-                        disabled={isDeleting}
-                        className="px-4 py-2 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition disabled:opacity-50"
-                      >
-                        Voltar
-                      </button>
-                      <button
-                        onClick={handleConfirmDelete}
-                        disabled={
-                          deleteConfirmText.toLowerCase() !== "deletar" || isDeleting
-                        }
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:bg-rose-300 rounded-xl transition"
-                      >
-                        {isDeleting && <Loader2 size={13} className="animate-spin" />}
-                        Excluir Definitivamente
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>,
             document.body
           )}
       </div>

@@ -20,9 +20,7 @@ const Nav = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
 
-  // Filtra os itens do menu conforme o nível de acesso
   const filteredNavItems = Object.values(navItems).filter((item: any) => {
-    // Se não estiver logado ou se for usuário do tipo "sala", esconde todos os links de navegação
     if (!session || isSala || isAprovacao) {
       return false;
     }
@@ -98,10 +96,6 @@ const Nav = () => {
     >
       <div className="flex flex-row justify-between max-w-6xl mx-auto my-0 h-16 py-2 px-4 sm:px-8 items-center">
 
-        {/* ====================================================== */}
-        {/* DESKTOP NAVIGATION */}
-        {/* ====================================================== */}
-
         <ul className="hidden lg:flex w-full justify-left gap-8 items-center">
           {filteredNavItems.map((item: any, index) => (
             <li
@@ -130,20 +124,12 @@ const Nav = () => {
           ))}
         </ul>
 
-        {/* ====================================================== */}
-        {/* MOBILE BURGER */}
-        {/* ====================================================== */}
-
         <div className="flex gap-4 items-center lg:hidden">
           <AiOutlineMenu
             className="burguer-menu text-white text-2xl hover:cursor-pointer"
             onClick={handleDropdown}
           />
         </div>
-
-        {/* ====================================================== */}
-        {/* MOBILE DROPDOWN */}
-        {/* ====================================================== */}
 
         <div
           className="absolute top-16 left-0 right-0 hidden z-40 bg-white shadow-2xl p-4 border-t border-gray-100"
@@ -193,7 +179,6 @@ const Nav = () => {
               </li>
             ))}
 
-            {/* User Info no Mobile */}
             {session ? (
               <li className="w-full border-t border-gray-100 pt-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -242,10 +227,6 @@ const Nav = () => {
             )}
           </ul>
         </div>
-
-        {/* ====================================================== */}
-        {/* USER MENU - DESKTOP */}
-        {/* ====================================================== */}
 
         {session ? (
           <div

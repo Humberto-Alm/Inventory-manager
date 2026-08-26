@@ -8,7 +8,7 @@ const VIEWER_ADMIN_ROUTES = ["/", "/historico"];
 
 const PROTECTED_ROUTES = [...ADMIN_ONLY_ROUTES, ...VIEWER_ADMIN_ROUTES, "/sala"];
 
-const APROVACAO_ROUTE = "/aguardando-aprovacao";
+const APROVACAO_ROUTE = "/aguardandoAprovacao";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -24,7 +24,6 @@ export async function middleware(request: NextRequest) {
     secret: process.env.NEXTAUTH_SECRET,
   });
 
-  // Não autenticado → redireciona para login
   if (!token) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
@@ -40,17 +39,14 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname.startsWith("/salas/")) {
-    // viewer e admin podem acessar qualquer sala
     if (role === "admin" || role === "viewer") return NextResponse.next();
 
-    // role "sala": só pode acessar a sua própria sala
     if (role === "sala" && localizacao) {
-      // Converte "Sala 2" → "sala-2" para comparar com o slug da URL
       const slugEsperado = localizacao
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "") // remove acentos
-        .replace(/\s+/g, "-");           // espaços → hífens
+        .replace(/[\u0300-\u036f]/g, "") 
+        .replace(/\s+/g, "-");       
 
       const slugAtual = pathname.split("/salas/")[1]?.split("/")[0];
 
@@ -64,7 +60,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  // ── Rotas exclusivas para admin ───────────────────────────────────────────
   const isAdminOnly = ADMIN_ONLY_ROUTES.some(
     (r) => pathname === r || pathname.startsWith(r + "/")
   );

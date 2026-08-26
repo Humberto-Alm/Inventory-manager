@@ -9,7 +9,7 @@ interface IUserItem {
   name?: string;
   email: string;
   image?: string;
-  role: "admin" | "viewer" | "sala";
+  role: "admin" | "viewer" | "sala" | "aprovacao";
   localizacao?: string;
 }
 
@@ -48,36 +48,48 @@ export default function AdminUsuariosPage() {
     }
   };
 
-  const handleRoleChange = async (userId: string, newRole: "admin" | "viewer" | "sala") => {
-    setUpdatingId(userId);
-    try {
-      const res = await fetch("/api/admin/users", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, newRole }),
-      });
+  const handleRoleChange = async (
+  userId: string, 
+  newRole: "admin" | "viewer" | "sala" | "aprovacao"
+) => {
+  setUpdatingId(userId);
 
-      if (res.ok) {
-        setUsers((prev) =>
-          prev.map((u) =>
-            u._id === userId
-              ? {
-                  ...u,
-                  role: newRole,
-                  localizacao: newRole === "sala" ? u.localizacao : undefined,
-                }
-              : u
-          )
-        );
-      } else {
-        alert("Não foi possível atualizar o cargo do usuário.");
-      }
-    } catch (err) {
-      alert("Erro na requisição.");
-    } finally {
-      setUpdatingId(null);
+  const currentUser = users.find((u) => u._id === userId);
+  const localizacaoPayload = newRole === "sala" ? (currentUser?.localizacao || SALAS_OPTIONS[0]) : undefined;
+
+  try {
+    const res = await fetch("/api/admin/users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ 
+        userId, 
+        newRole,
+        ...(newRole === "sala" && { localizacao: localizacaoPayload }) 
+      }),
+    });
+
+    if (res.ok) {
+      setUsers((prev) =>
+        prev.map((u) =>
+          u._id === userId
+            ? {
+                ...u,
+                role: newRole,
+                localizacao: newRole === "sala" ? localizacaoPayload : undefined,
+              }
+            : u
+        )
+      );
+    } else {
+      const errorData = await res.json();
+      alert(errorData.error || "Não foi possível atualizar o cargo do usuário.");
     }
-  };
+  } catch (err) {
+    alert("Erro na requisição.");
+  } finally {
+    setUpdatingId(null);
+  }
+};
 
   const handleLocationChange = async (userId: string, newLocation: string) => {
     setUpdatingId(userId);
@@ -210,20 +222,24 @@ export default function AdminUsuariosPage() {
                       </td>
 
                       {/* Cargo (Badge) */}
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-4">
                         {u.role === "admin" ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">
-                            <ShieldCheck size={14} /> Admin
+                            <ShieldCheck size={14} /> Administrador
                           </span>
                         ) : u.role === "sala" ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
                             <MapPin size={14} /> Sala
                           </span>
+                        ) : u.role === "aprovacao" ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                            <Loader2 size={14} /> Em Aprovação
+                          </span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-gray-100 text-gray-600 border border-gray-200">
-                            <Eye size={14} /> Viewer
+                            <Eye size={14} /> Visualizador
                           </span>
-                        )}
+                        ) }
                       </td>
 
                       {/* Botão de Troca de Cargo */}
@@ -236,8 +252,8 @@ export default function AdminUsuariosPage() {
                           }
                           className="px-3 py-1.5 text-xs font-semibold rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-cello-800 disabled:opacity-50 cursor-pointer"
                         >
-                          <option value="viewer">Viewer</option>
-                          <option value="admin">Admin</option>
+                          <option value="viewer">Visualizador</option>
+                          <option value="admin">Administrador</option>
                           <option value="sala">Sala</option>
                           <option value="aprovacao">Em aprovação</option>
                         </select>

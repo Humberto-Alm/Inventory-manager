@@ -1,5 +1,5 @@
-// lib/models/Produto.ts
 import mongoose, { Schema, Document, Model } from "mongoose";
+import { SALAS } from "../Salas";
 
 export interface IProduto extends Document {
   placa: number;
@@ -13,10 +13,7 @@ export interface IProduto extends Document {
   status_comparacao?: string | null;
 }
 
-const SALAS = [
-  ...Array.from({ length: 39 }, (_, i) => `Sala ${i + 1}`),
-  "Coworking", "Não Informado", "Sala de Reunião (G)", "Sala de Reunião (P)", "NTI", "Servidor"
-];
+
 
 const ProdutoSchema: Schema = new Schema(
   {

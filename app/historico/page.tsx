@@ -5,7 +5,6 @@ import {
   History,
   PlusCircle,
   Pencil,
-  Trash2,
   Archive,
   Calendar,
   User,
@@ -13,9 +12,10 @@ import {
   Search,
   SlidersHorizontal,
   RotateCcw,
+  MapPin,
 } from "lucide-react";
 
-type TipoAcao = "Criação" | "Edição" | "Arquivamento" | "Restauração" | "Exclusão Permanente";
+type TipoAcao = "Criação" | "Edição" | "Arquivamento" | "Restauração";
 type FilterAcao = "Todas" | TipoAcao;
 
 interface LogHistorico {
@@ -24,6 +24,7 @@ interface LogHistorico {
   codigo: number;
   placa: number;
   descricao: string;
+  localizacao?: string | null;
   valor?: number | null;
   detalhes?: string | null;
   usuario?: string | null;
@@ -42,45 +43,36 @@ const acaoStyles: Record<
   }
 > = {
   Criação: {
-    bg: "from-teal-50/70 to-white",
-    borderIdle: "border-teal-100",
-    text: "text-teal-700",
-    pillBg: "bg-teal-100",
-    pillText: "text-teal-700",
-    icon: PlusCircle,
-  },
-  Edição: {
-    bg: "from-indigo-50/70 to-white",
-    borderIdle: "border-indigo-100",
-    text: "text-indigo-700",
-    pillBg: "bg-indigo-100",
-    pillText: "text-indigo-700",
-    icon: Pencil,
-  },
-  Arquivamento: {
-    bg: "from-amber-50/70 to-white",
-    borderIdle: "border-amber-100",
-    text: "text-amber-700",
-    pillBg: "bg-amber-100",
-    pillText: "text-amber-700"
-    ,
-    icon: Archive,
-  },
-  Restauração: {
     bg: "from-green-50/70 to-white",
     borderIdle: "border-green-100",
     text: "text-green-700",
     pillBg: "bg-green-100",
     pillText: "text-green-700",
-    icon: RotateCcw,
+    icon: PlusCircle,
   },
-  "Exclusão Permanente": {
-    bg: "from-rose-50/70 to-white",
-    borderIdle: "border-rose-100",
-    text: "text-rose-700",
-    pillBg: "bg-rose-100",
-    pillText: "text-rose-700",
-    icon: Trash2,
+  Edição: {
+    bg: "from-amber-50/70 to-white",
+    borderIdle: "border-amber-100",
+    text: "text-amber-700",
+    pillBg: "bg-amber-100",
+    pillText: "text-amber-700",
+    icon: Pencil,
+  },
+  Arquivamento: {
+    bg: "from-red-50/70 to-white",
+    borderIdle: "border-red-100",
+    text: "text-red-700",
+    pillBg: "bg-red-100",
+    pillText: "text-red-700",
+    icon: Archive,
+  },
+  Restauração: {
+    bg: "from-indigo-50/70 to-white",
+    borderIdle: "border-indigo-100",
+    text: "text-indigo-700",
+    pillBg: "bg-indigo-100",
+    pillText: "text-indigo-700",
+    icon: RotateCcw,
   },
 };
 
@@ -88,7 +80,6 @@ const ACAO_OPTIONS: FilterAcao[] = [
   "Todas",
   "Criação",
   "Edição",
-  "Exclusão Permanente",
   "Arquivamento",
   "Restauração",
 ];
@@ -128,11 +119,13 @@ export default function HistoricoPage() {
     return logs.filter((log) => {
       const matchAcao = activeFilter === "Todas" || log.acao === activeFilter;
       const usuarioNome = log.usuario || "";
+      const loc = log.localizacao || "";
       const matchSearch =
         !q ||
         log.descricao.toLowerCase().includes(q) ||
         String(log.codigo).includes(q) ||
         String(log.placa).includes(q) ||
+        loc.toLowerCase().includes(q) ||
         (log.detalhes ?? "").toLowerCase().includes(q) ||
         usuarioNome.toLowerCase().includes(q);
       return matchAcao && matchSearch;
@@ -140,11 +133,11 @@ export default function HistoricoPage() {
   }, [logs, activeFilter, search]);
 
   function formatValor(valor?: number | null): string {
-  if (valor === undefined || valor === null) return "—";
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(valor);
+    if (valor === undefined || valor === null) return "—";
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    }).format(valor);
   }
 
   return (
@@ -157,7 +150,7 @@ export default function HistoricoPage() {
               Histórico de Movimentações
             </h1>
             <p className="mt-1 text-sm text-gray-500">
-              Registro completo de edições, exclusões, arquivamentos e cadastros.
+              Registro completo de edições, arquivamentos e cadastros.
             </p>
           </div>
         </header>
@@ -171,7 +164,7 @@ export default function HistoricoPage() {
             />
             <input
               type="text"
-              placeholder="Buscar por descrição, código, placa, detalhes ou usuário..."
+              placeholder="Buscar por descrição, código, placa, localização, detalhes ou usuário..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-gray-200 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-cello-800/30 focus:border-cello-800"
@@ -228,7 +221,7 @@ export default function HistoricoPage() {
 
                 {/* Conteúdo Central */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {/* Badge da Ação */}
                     <span
                       className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${s.pillBg} ${s.pillText}`}
@@ -240,6 +233,14 @@ export default function HistoricoPage() {
                     <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                       #{log.codigo} · Placa {log.placa}
                     </span>
+
+                    {/* Localização estilo ProdutosGrid */}
+                    {log.localizacao && (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 flex items-center gap-1">
+                        <MapPin size={9} />
+                        {log.localizacao}
+                      </span>
+                    )}
 
                     {/* Nome do Usuário */}
                     <span className="text-[10px] font-bold text-gray-700 bg-white/90 border border-gray-200 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-xs">

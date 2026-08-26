@@ -41,6 +41,7 @@ export async function PUT(
       placa: produtoAtualizado.placa,
       descricao: produtoAtualizado.descricao,
       valor: produtoAtualizado.valor,
+      localizacao: produtoAtualizado.localizacao,
       detalhes: `Produto Editado | Estado: ${produtoAtualizado.estado} | Local: ${produtoAtualizado.localizacao}`,
       usuario: usuario,
     });
@@ -125,6 +126,7 @@ export async function DELETE(
       placa: produto.placa,
       descricao: produto.descricao,
       valor: produto.valor,
+      localizacao: produto.localizacao,
       detalhes: `Item arquivado (Antiga localização: ${produto.localizacao}) | Motivo: ${motivo.trim()}`,
       usuario: usuario,
     });

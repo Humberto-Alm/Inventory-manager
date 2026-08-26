@@ -49,7 +49,7 @@ export async function PATCH(request: Request) {
     const targetRole = newRole !== undefined ? newRole : user.role;
     const targetLocation = localizacao !== undefined ? localizacao.trim() : (user.localizacao || "");
 
-    if (!["admin", "viewer", "sala"].includes(targetRole)) {
+    if (!["admin", "viewer", "sala", "aprovacao"].includes(targetRole)) {
       return NextResponse.json({ error: "Cargo inválido." }, { status: 400 });
     }
 

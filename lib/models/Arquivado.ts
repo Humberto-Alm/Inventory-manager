@@ -1,4 +1,3 @@
-// lib/models/Arquivado.ts
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface IArquivado extends Document {
